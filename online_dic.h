@@ -26,11 +26,4 @@ int show_function();
 
 int client_init(int *sockfd, struct sockaddr_in *serveraddr, int server_port, char server_ip[]);
 
-int do_login(Messg *messg,char *buf,int sockfd,struct sockaddr_in *servaddr);
-
-int do_register(Messg *messg,char *buf,int sockfd,struct sockaddr_in *servaddr);
-
-int do_search(Messg *messg, char *buf, int sockfd);
-
-int do_history(Messg *messg, char *buf, int sockfd);
 #endif
