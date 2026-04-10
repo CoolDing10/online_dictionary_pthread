@@ -1,0 +1,3 @@
+/home/dwm/my_project_exercise/online_dictionary_pthread/build/CMakeFiles/client.dir
+/home/dwm/my_project_exercise/online_dictionary_pthread/build/CMakeFiles/edit_cache.dir
+/home/dwm/my_project_exercise/online_dictionary_pthread/build/CMakeFiles/rebuild_cache.dir
