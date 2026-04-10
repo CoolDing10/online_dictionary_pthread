@@ -216,15 +216,6 @@ CMAKE_TAPI:FILEPATH=CMAKE_TAPI-NOTFOUND
 CMAKE_VERBOSE_MAKEFILE:BOOL=FALSE
 
 //Value Computed by CMake
-online_BINARY_DIR:STATIC=/home/dwm/my_project_exercise/online_dictionary_pthread/build
-
-//Value Computed by CMake
-online_IS_TOP_LEVEL:STATIC=ON
-
-//Value Computed by CMake
-online_SOURCE_DIR:STATIC=/home/dwm/my_project_exercise/online_dictionary_pthread
-
-//Value Computed by CMake
 online_dictionary_BINARY_DIR:STATIC=/home/dwm/my_project_exercise/online_dictionary_pthread/build
 
 //Value Computed by CMake

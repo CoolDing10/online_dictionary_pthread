@@ -8,6 +8,44 @@
 #include<string.h>
 #include<arpa/inet.h>
 
+static int send_all(int sockfd, const void *data, size_t len){
+    size_t sent = 0;
+    const char *p = (const char *)data;
+    ssize_t n = 0;
+
+    while(sent < len){
+        n = send(sockfd, p + sent, len - sent, 0);
+        if(n <= 0){
+            return -1;
+        }
+        sent += (size_t)n;
+    }
+    return 0;
+}
+
+static int recv_all(int sockfd, void *data, size_t len){
+    size_t recved = 0;
+    char *p = (char *)data;
+    ssize_t n = 0;
+
+    while(recved < len){
+        n = recv(sockfd, p + recved, len - recved, 0);
+        if(n <= 0){
+            return -1;
+        }
+        recved += (size_t)n;
+    }
+    return 0;
+}
+
+static void wait_for_enter(void){
+    int ch;
+    while((ch = getchar()) != '\n' && ch != EOF){
+    }
+    printf("按回车键继续\n");
+    getchar();
+}
+
 
 int show_begin(){
     printf("################江西师范大学————在线词典################\n");
@@ -23,7 +61,7 @@ int show_begin(){
 int show_function(){
     printf("################江西师范大学————在线词典################\n");
     printf("\n");
-    printf("        1、登录账号      2、注册账号      3、退出程序  \n");
+    printf("        1、单词查询      2、历史记录      3、返回上级  \n");
     printf("\n");
     printf("#####################################################\n");
     return 1;
@@ -46,6 +84,7 @@ int client_init(int *sockfd, struct sockaddr_in *serveraddr, int server_port, ch
 
     if((connect(*sockfd,(struct sockaddr*)serveraddr,sizeof(*serveraddr)))==-1){
         perror("connect");
+        close(*sockfd);
         return 0;
     }
     return 1;
@@ -53,141 +92,116 @@ int client_init(int *sockfd, struct sockaddr_in *serveraddr, int server_port, ch
 
 
 int do_login(Messg *messg,char *buf,int sockfd,struct sockaddr_in *servaddr){
+    (void)servaddr;
 
     bzero(messg, sizeof(*messg));
     messg->messg_type = 1;
 
     printf("请输入名字\n");
-    scanf("%s", messg->data.login_data.name);
+    if(scanf("%15s", messg->data.login_data.name) != 1){
+        return 0;
+    }
     printf("请输入密码\n");
-    scanf("%d", messg->data.login_data.password);
+    if(scanf("%d", &messg->data.login_data.password) != 1){
+        return 0;
+    }
 
-    memset(buf, 0, 132);
-    buf = (char *)messg;
+    memset(buf, 0, RESPONSE_SIZE);
 
-    if((send(sockfd,buf,132,0))==-1){
+    if(send_all(sockfd, messg, MESSAGE_SIZE) == -1){
         perror("send");
         return 0;
     }
-    memset(buf, 0, 132);
-    if ((recv(sockfd,buf,132,0))==-1)
-    {
+    if(recv_all(sockfd, buf, RESPONSE_SIZE) == -1){
         perror("recv");
         return 0;
     }
-    if(strncmp(buf,"登录成功",sizeof(buf))==0){
+    if(strcmp(buf, "登录成功") == 0){
         printf("%s\n", buf);
         sleep(1);
-        return 0;
-    }else{
-        printf("%s\n", buf);
-        
-        return 0;
+        return 1;
     }
-    
+    printf("%s\n", buf);
+    return 0;
 }
 
 
 int do_register(Messg *messg,char *buf,int sockfd,struct sockaddr_in *servaddr){
+    (void)servaddr;
     bzero(messg, sizeof(*messg));
 
     messg->messg_type = 2;
 
     printf("请输入名字\n");
-    scanf("%s", messg->data.login_data.name);
+    if(scanf("%15s", messg->data.login_data.name) != 1){
+        return 0;
+    }
     printf("请输入密码\n");
-    scanf("%d", messg->data.login_data.password);
+    if(scanf("%d",&messg->data.login_data.password) != 1){
+        return 0;
+    }
 
-    memset(buf, 0, 132);
-    buf = (char *)messg;
+    memset(buf, 0, RESPONSE_SIZE);
 
-    if((send(sockfd,buf,132,0))==-1){
+    if(send_all(sockfd, messg, MESSAGE_SIZE) == -1){
         perror("send");
         return 0;
     }
-    memset(buf, 0, 132);
-    if ((recv(sockfd,buf,132,0))==-1)
-    {
+    if(recv_all(sockfd, buf, RESPONSE_SIZE) == -1){
         perror("recv");
         return 0;
     }
-    if(strncmp(buf,"注册成功",sizeof(buf))==0){
-        printf("%s\n", buf);
-        sleep(1);
-        return 0;
-    }else{
-        printf("%s\n", buf);
-        
-        return 0;
-    }
+    printf("%s\n", buf);
+    sleep(1);
+    return 1;
 
 }
 
 int do_search(Messg *messg, char *buf, int sockfd){
-    char enter = '0';
-
     bzero(messg, sizeof(*messg));
     messg->messg_type = 3;
     printf("请输入单词\n");
-    scanf("%s", messg->data.dcitionary);
-    memset(buf, 0, 132);
-
-    buf = (char *)messg;
-    if((send(sockfd,buf,132,0))==-1){
+    if(scanf("%23s", messg->data.dcitionary) != 1){
+        return 0;
+    }
+    memset(buf, 0, RESPONSE_SIZE);
+    if(send_all(sockfd, messg, MESSAGE_SIZE) == -1){
         perror("send");
         return 0;
     }
-    memset(buf, 0, 132);
-    if ((recv(sockfd,buf,256,0))==-1)
-    {
+    if(recv_all(sockfd, buf, RESPONSE_SIZE) == -1){
         perror("recv");
-        sleep(3);
         return 0;
     }
     printf("%s\n", buf);
-    printf("按回车键退出\n");
-    fflush(0);
-    getchar();
-    while(enter!='\n'){
-        scanf("%s", &enter);
-    }
+    wait_for_enter();
     return 1;
 
 }
 
 int do_history(Messg *messg, char *buf, int sockfd){
-    USER *user;
-
-    char enter = '0';
+    USER user;
     bzero(messg, sizeof(*messg));
 
     messg->messg_type = 4;
 
-    memset(buf, 0, 132);
-
-    buf = (char *)messg;
-    if((send(sockfd,buf,132,0))==-1){
+    memset(&user, 0, sizeof(user));
+    memset(buf, 0, RESPONSE_SIZE);
+    if(send_all(sockfd, messg, MESSAGE_SIZE) == -1){
         perror("send");
         return 0;
     }
-    memset(buf, 0, 132);
-    if ((recv(sockfd,buf,256,0))==-1)
-    {
+    if(recv_all(sockfd, &user, sizeof(user)) == -1){
         perror("recv");
-        sleep(3);
         return 0;
     }
 
-    user = (USER *)buf;
     printf("###############历史记录###############\n");
     for(int i=0;i<5;i++){
-		printf("%d.%s\t",(i+1),user->history[i]);
+		printf("%d.%s\t",(i+1),user.history[i]);
 	}
 	printf("\n");
-    getchar();
-    while(enter!='\n'){
-        scanf("%s", &enter);
-    }
+    wait_for_enter();
     return 1;
     
 }

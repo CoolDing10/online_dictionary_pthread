@@ -9,7 +9,7 @@
 #include"online_dic.h"
 #include <pthread.h>
 
-#define server_ip "10.67.189.30"
+#define server_ip "127.0.0.1"
 #define server_port 6666
 
 #define begin 1
@@ -22,16 +22,18 @@ int main(void){
 
     int sockfd;
     struct sockaddr_in serveraddr;
-    client_init(&sockfd, &serveraddr, server_port, server_ip);
+    if(!client_init(&sockfd, &serveraddr, server_port, server_ip)){
+        return 1;
+    }
 
     int ret;
-    char buf[132];
+    char buf[RESPONSE_SIZE];
     Messg messg;
 
     while(1){
         if(cmd_show_begin_function==begin){
             show_begin();
-            scanf("%d", cmd);
+            scanf("%d", &cmd);
             if(cmd==1){
                 ret = do_login(&messg, buf, sockfd, &serveraddr);
                 if(ret==1){
@@ -46,7 +48,7 @@ int main(void){
                 printf("input error\n");
                 cmd_show_begin_function = begin;
             }
-        }else if(cmd_show_begin_function=function){
+        }else if(cmd_show_begin_function==function){
             show_function();
             scanf("%d", &cmd);
             if(cmd==1){
